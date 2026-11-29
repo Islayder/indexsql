@@ -88,15 +88,25 @@ def range_tradeoff(analysis:dict):
 
 
 def range_pair(analysis:dict,pct:float):
+    """Comparação em pontos: impede barras de escala logarítmica truncadas."""
     r=scenario(analysis,pct)
+    sem=float(r['sem_indice_mediana_ms'])
+    com=float(r['com_indice_mediana_ms'])
     fig=go.Figure()
-    for name,key,c in [('Sem índice','sem_indice_mediana_ms',COLOR_NO),('Com índice','com_indice_mediana_ms',COLOR_YES)]:
-        fig.add_trace(go.Bar(x=[name],y=[r[key]],name=name,marker_color=c,text=[f'{r[key]:.4f} ms'.replace('.',',')],
-            textposition='outside',hovertemplate='%{x}: %{y:.5f} ms<extra></extra>'))
-    fig=layout(fig,f'Consulta que retorna {r["seletividade_pct"]:g}% dos registros',yaxis='Tempo por consulta (ms)',height=370)
-    fig.update_yaxes(type='log',range=[np.log10(min(r['sem_indice_mediana_ms'],r['com_indice_mediana_ms'])/2),
-                                   np.log10(max(r['sem_indice_mediana_ms'],r['com_indice_mediana_ms'])*2)])
-    fig.update_layout(showlegend=False)
+    fig.add_trace(go.Scatter(
+        x=[sem,com], y=['Sem índice','Com índice'], mode='markers+text',
+        marker=dict(color=[COLOR_NO,COLOR_YES],size=17),
+        text=[f'{sem:.4f} ms'.replace('.',','),f'{com:.4f} ms'.replace('.',',')],
+        textposition='middle right',showlegend=False,
+        hovertemplate='%{y}: %{x:.5f} ms<extra></extra>'
+    ))
+    fig=layout(fig,f'Tempo da consulta em {r["seletividade_pct"]:g}% da tabela',
+               'Tempo por consulta (ms, escala logarítmica)',height=310)
+    fig.update_layout(margin=dict(l=50,r=125,t=70,b=42))
+    fig.update_xaxes(type='log',range=[np.log10(min(sem,com)/2.8),
+                                      np.log10(max(sem,com)*2.8)])
+    fig.update_yaxes(showgrid=False,categoryorder='array',
+                     categoryarray=['Com índice','Sem índice'])
     return fig
 
 

@@ -4,6 +4,16 @@ Dashboard independente do [Laboratório 5 de Experimentação de Software](https
 
 O objetivo é mostrar **quando vale a pena criar um índice no SQLite**: buscas pontuais, consultas por intervalo, custo de inserções e armazenamento. Há gráficos interativos e um simulador ilustrativo.
 
+## Como apresentar (10 minutos)
+
+- **1 · Visão geral (1 min):** pergunta do estudo e três descobertas.
+- **2 · Consultas (3 min):** busca pontual (~331×) e seletividade (0,1% até 100%).
+- **3 · Custos (2 min):** inserções (+12,4%) e armazenamento (+644 KiB).
+- **4 · Simulador (2 min):** perfil de leitura/escrita e saldo ilustrativo.
+- **5 · Metodologia (2 min):** controle, duas campanhas, limites e conclusão.
+
+Os detalhes estatísticos e CSVs ficam recolhidos para consulta, sem sobrecarregar a apresentação.
+
 ## Publicação
 
 1. No [Streamlit Community Cloud](https://share.streamlit.io/deploy), selecione este repositório.
