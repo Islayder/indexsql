@@ -64,5 +64,13 @@ jobs:
           app=AppTest.from_file(str(Path('app.py').resolve()), default_timeout=45).run(timeout=45)
           assert not app.exception, [str(x.message) for x in app.exception]
           assert [t.label for t in app.tabs] == ['Objetivo geral', 'QP1', 'QP2', 'QP3', 'QP4', 'QP5', 'Impacto', 'Conclusão'], [t.label for t in app.tabs]
-          print('Dashboard verificado: dados, ICs, boxplots, cascata e oito abas')
+          # Simula um módulo antigo mantido em memória durante o hot reload.
+          import core
+          del core.block_distribution
+          core.range_tradeoff = lambda analysis: None
+          app=AppTest.from_file(str(Path('app.py').resolve()), default_timeout=45).run(timeout=45)
+          assert not app.exception, [str(x.message) for x in app.exception]
+          assert callable(core.block_distribution)
+          assert len(app.tabs)==8
+          print('Dashboard verificado: gráficos, oito abas e recarga de módulo obsoleto')
           PY
