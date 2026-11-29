@@ -3,8 +3,18 @@
 Apenas visualiza medições locais versionadas. Não executa benchmarks no Streamlit Cloud.
 """
 from pathlib import Path
+import importlib
+import inspect
+
 import pandas as pd
 import streamlit as st
+import core as _core
+
+# Streamlit pode reexecutar app.py mantendo um módulo antigo em sys.modules
+# durante uma atualização. Recarregar somente se a interface estiver obsoleta.
+if not hasattr(_core, "block_distribution") or "sessions" not in inspect.signature(_core.range_tradeoff).parameters:
+    importlib.invalidate_caches()
+    _core = importlib.reload(_core)
 
 from core import (
     ROOT, read_bundle, scenario, calc_custo, point_sessions, range_tradeoff,
