@@ -6,17 +6,20 @@ O objetivo é mostrar **quando vale a pena criar um índice no SQLite**: buscas 
 
 ## Organização da apresentação (10 minutos)
 
-O sumário lateral é informativo; a navegação acontece pelas cinco abas do painel.
+O sumário lateral é informativo; a navegação acontece pelas oito abas do painel. QP1–QP5 correspondem às RQ1–RQ5 do relatório.
 
-| Aba | Conteúdo | Tempo sugerido de ensaio |
+| Aba | Conteúdo | Ensaio |
 |---|---|---:|
-| Contextualização | SQLite real, em operação e de alto impacto; fontes oficiais e pergunta central | 1 min 30 s |
-| Desenho experimental | Tratamentos, protocolo, GQM, sete categorias justificadas, conceitos da disciplina e reaproveitamento dos labs | 2 min |
-| Resultados | Cinco RQs, seletividade, custos, plano SQL, tamanho do efeito e evidência estatística | 3 min |
-| Impacto prático | Cenários hipotéticos e simulador baseado na campanha de 28/11 | 2 min |
-| Conclusão | Resposta à pergunta, quatro ameaças à validade e respectivas mitigações, limites e recomendações | 1 min 30 s |
+| Objetivo geral | GQM, relevância do SQLite, desenho experimental e fundamentos em expansores | 2 min |
+| QP1 | Busca pontual, latência, gráfico pareado e evidência estatística | 1 min |
+| QP2 | Seletividade, gráfico de aceleração e exploração das faixas | 1 min 30 s |
+| QP3 | Custo de inserções, gráfico pareado | 1 min |
+| QP4 | Espaço adicional e gráfico de armazenamento | 45 s |
+| QP5 | Plano SQL observado e ilustração | 45 s |
+| Impacto | Cenários hipotéticos e simulador | 1 min 30 s |
+| Conclusão | Resposta geral, ameaças à validade e recomendações | 1 min 30 s |
 
-Detalhes técnicos, referências e dados brutos ficam em expansores. O painel complementa o [relatório acadêmico do grupo](https://github.com/fesoaress/Laboratorio-Medicao-e-experimentacao/blob/Laboratorio-5/lab05/documentos/Relatorio_Modelo_Professor.md); não substitui a validação das demais entregas, do processo e das contribuições dos integrantes.
+Cada QP abre diretamente com a pergunta, a métrica, a evidência e a resposta. Detalhes técnicos ficam em expansores. O painel complementa o [relatório acadêmico do grupo](https://github.com/fesoaress/Laboratorio-Medicao-e-experimentacao/blob/Laboratorio-5/lab05/documentos/Relatorio_Modelo_Professor.md); não substitui a validação das demais entregas.
 
 ## Publicação
 
