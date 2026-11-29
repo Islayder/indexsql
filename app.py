@@ -41,20 +41,20 @@ h2 {font-size:1.65rem!important;} h3 {font-size:1.28rem!important;}
 .toc-list li:last-child {border-bottom:0;}
 .toc-number {color:#8192a3;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;}
 .stTabs [data-baseweb="tab-list"] {gap:clamp(4px,1.2vw,16px);background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px;overflow-x:auto;}
-.stTabs [data-baseweb="tab"] {height:auto;min-height:48px;padding:10px 12px;font-weight:650;white-space:nowrap;color:var(--muted);}
+.stTabs [data-baseweb="tab"] {height:auto;min-height:48px;padding:10px 10px;font-weight:650;white-space:nowrap;color:var(--muted);}
 .stTabs [data-baseweb="tab"][aria-selected="true"] {color:var(--teal);}
 .stTabs [data-baseweb="tab-highlight"] {background:var(--teal);}
 .stTabs [data-baseweb="tab-border"] {background:transparent;}
 .stTabs [data-baseweb="tab-panel"] {padding-top:1.3rem;}
 .sidebar-meta {font-size:12px;color:var(--muted);line-height:1.7;}
 .sidebar-meta strong {color:var(--ink);}
-.hero {position:relative;overflow:hidden;background:linear-gradient(117deg,#122b45 0%,#16455a 64%,#08776f 100%);border-radius:18px;padding:clamp(24px,4vw,44px);color:#fff;box-shadow:0 12px 32px #172e4514;}
+.hero {position:relative;overflow:hidden;background:linear-gradient(117deg,#122b45 0%,#16455a 64%,#08776f 100%);border-radius:18px;padding:clamp(20px,2.6vw,32px);color:#fff;box-shadow:0 12px 32px #172e4514;}
 .hero:after {content:"";position:absolute;width:290px;height:290px;border:1px solid #ffffff26;border-radius:50%;right:-100px;top:-140px;box-shadow:0 0 0 36px #ffffff09,0 0 0 76px #ffffff06;pointer-events:none;}
 .hero-content {position:relative;z-index:1;max-width:960px;}
 .hero-kicker {font-size:11px;letter-spacing:.14em;font-weight:750;color:#a9e7dc;margin-bottom:14px;}
 .hero h1 {color:#fff!important;font-size:clamp(1.85rem,3.2vw,2.8rem)!important;margin:0 0 12px!important;padding:0!important;line-height:1.16!important;}
 .hero p {color:#e3edf3;margin:0;font-size:clamp(.91rem,1.35vw,1.05rem);line-height:1.65;max-width:850px;}
-.hero-meta {display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;}
+.hero-meta {display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
 .hero-meta span {border:1px solid #ffffff35;border-radius:999px;padding:6px 11px;font-size:12px;color:#e5f6f3;background:#ffffff0b;}
 .section-label {font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);font-weight:750;margin:0;}
 [data-testid="stMetric"] {border:1px solid var(--line);background:#fff;border-radius:13px;padding:17px 18px;min-height:108px;box-shadow:0 3px 12px #172e4506;}
@@ -109,7 +109,11 @@ meta = data["metadados"]
 faixas = [0.1, 1.0, 10.0, 50.0, 100.0]
 faixa_label = lambda v: f"{br(v, 0) if v.is_integer() else br(v, 1)}%"
 
-SECOES = ["Contextualização", "Desenho experimental", "Resultados", "Impacto prático", "Conclusão"]
+SECOES = [
+    "Objetivo geral", "QP1 · Busca pontual", "QP2 · Seletividade",
+    "QP3 · Inserções", "QP4 · Armazenamento", "QP5 · Plano SQL",
+    "Impacto prático", "Conclusão",
+]
 with st.sidebar:
     st.markdown(
         '<div class="brand"><div class="brand-mark">Ix</div><div>'
@@ -146,11 +150,18 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-paginas = st.tabs([f"{i} · {nome}" for i, nome in enumerate(SECOES, start=1)])
+paginas = st.tabs(["Objetivo geral", "QP1", "QP2", "QP3", "QP4", "QP5", "Impacto", "Conclusão"])
 
 with paginas[0]:
-    st.subheader("Por que investigar o SQLite?")
-    st.write("O SQLite é um motor SQL embarcado: uma biblioteca que lê e grava diretamente em arquivos locais, sem precisar de um servidor de banco separado.")
+    st.subheader("Objetivo geral")
+    st.markdown(
+        '<div class="research-question"><div class="section-label">Goal · GQM</div>'
+        '<strong>Avaliar o impacto da indexação secundária no SQLite sobre o desempenho, '
+        'o armazenamento e o plano de execução, da perspectiva do desenvolvedor.</strong>'
+        '<p>Em quais condições o ganho de leitura compensa os custos de manter um índice?</p></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("#### Por que SQLite?")
     a, b, c = st.columns(3)
     with a:
         st.markdown(
@@ -171,65 +182,34 @@ with paginas[0]:
             unsafe_allow_html=True,
         )
     st.caption("Fontes oficiais (consulta em 29/11/2026): [Sobre o SQLite](https://www.sqlite.org/about.html) · [Adoção](https://www.sqlite.org/mostdeployed.html) · [Histórico de versões](https://www.sqlite.org/changes.html).")
-    st.markdown("#### O problema de engenharia")
-    st.markdown("Um índice secundário facilita localizar registros, mas exige espaço e manutenção durante a escrita. Criar índices sem avaliar a carga pode trocar um ganho de leitura por outro custo.")
-    st.markdown(
-        '<div class="research-question"><div class="section-label">Pergunta central</div>'
-        '<strong>Em quais condições a indexação secundária no SQLite compensa seus custos?</strong>'
-        '<p>Perspectiva do desenvolvedor que precisa decidir como estruturar o banco de uma aplicação.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.caption("Abordagem: experimento controlado com o SQLite real em execução local. A versão 3.46.1 era a disponível no ambiente de coleta; não é a versão mais recente. O estudo não mede clientes em produção.")
-    with st.expander("Cinco perguntas de pesquisa"):
-        st.markdown(
-            "**RQ1.** A busca por uma chave é mais rápida com índice?  \n"
-            "**RQ2.** Como a parcela consultada altera esse efeito?  \n"
-            "**RQ3.** Qual o custo nas inserções?  \n"
-            "**RQ4.** Quanto espaço adicional o índice ocupa?  \n"
-            "**RQ5.** Como o plano SQL muda?"
-        )
 
-with paginas[1]:
-    st.subheader("Como isolamos o efeito do índice?")
-    st.write("Duas tabelas com os mesmos 60 mil registros sintéticos, comparadas em pares. Alteramos a presença do índice secundário e, na segunda campanha, a parcela consultada.")
-    a, b = st.columns(2)
-    with a:
-        st.markdown(
-            '<div class="study-card"><div class="eyebrow">Tratamento A</div>'
-            '<h3>Sem índice secundário</h3><p>Tabela de referência: busca pela coluna chave sem índice adicional.</p></div>',
-            unsafe_allow_html=True,
-        )
-    with b:
-        st.markdown(
-            '<div class="study-card"><div class="eyebrow">Tratamento B</div>'
-            '<h3>Com índice secundário</h3><p>Mesmos dados e consulta lógica; índice criado sobre a coluna chave.</p></div>',
-            unsafe_allow_html=True,
-        )
-    st.markdown("**Controle:** mesma máquina, dados, chaves e SQL lógico dentro de cada comparação; ordem dos tratamentos alternada e resultados SQL validados na extensão.")
+    st.markdown("#### Como investigamos?")
     a, b, c = st.columns(3)
-    a.metric("Sessões por campanha", "10")
-    b.metric("Busca pontual", "8.000 consultas")
-    c.metric("Inserções", "12.000 por tratamento")
-    st.caption("21/11: busca pontual (80 pares de blocos). 28/11: intervalos (5 faixas, 60 pares por faixa) e inserções (80 pares de lotes de 150 + COMMIT). Campanhas distintas; não comparar seus tempos absolutos como uma única execução.")
-    st.markdown("#### Classificação da pesquisa")
-    st.table(pd.DataFrame([
-        ("Natureza", "Aplicada", "Decisão concreta de projeto."),
-        ("Objetivos", "Explicativa", "Manipula a indexação e observa seu efeito."),
-        ("Abordagem", "Quantitativa", "Mede tempos e espaço numericamente."),
-        ("Procedimentos", "Experimental em laboratório", "Executa o motor real com dois tratamentos."),
-        ("Tempo", "Transversal com medidas repetidas", "Duas campanhas locais, com repetições por sessão."),
-        ("Controle", "Controlado e pareado", "Mesmos dados, consultas e ambiente; ordem alternada."),
-        ("Nível de evidência", "Experimental local", "Um host e dados sintéticos; generalização restrita."),
-    ], columns=["Categoria", "Classificação", "Justificativa"]))
-    st.markdown("**GQM:** objetivo de avaliar a indexação sob a perspectiva do desenvolvedor, desdobrado em cinco perguntas com métricas de latência, espaço e plano SQL.")
+    a.metric("Registros por tabela", "60 mil")
+    b.metric("Sessões por campanha", "10")
+    c.metric("Tratamentos pareados", "2")
+    st.write("Mesmo SQLite 3.46.1, dados sintéticos, SQL lógico e chaves; uma tabela sem índice secundário e outra com índice. A ordem foi alternada. Campanhas de 21/11 (busca pontual) e 28/11 (intervalos e inserções), analisadas separadamente.")
+    st.caption("Versão disponível no ambiente local de coleta; não representa a versão mais recente nem uma carga de produção.")
+    st.markdown("**GQM:** cinco perguntas, uma por aba, com métricas e evidências. **Reaproveitamento:** instrumentação e dados versionados; teste de hipótese e dashboard do Lab04.")
+    with st.expander("Sete categorias da pesquisa · classificação e justificativas"):
+        st.table(pd.DataFrame([
+            ("Natureza", "Aplicada", "Decisão concreta de projeto."),
+            ("Objetivos", "Explicativa", "Manipula a indexação e observa seu efeito."),
+            ("Abordagem", "Quantitativa", "Mede tempos e espaço numericamente."),
+            ("Procedimentos", "Experimental em laboratório", "Executa o motor real com dois tratamentos."),
+            ("Tempo", "Transversal com medidas repetidas", "Duas campanhas locais, com repetições por sessão."),
+            ("Controle", "Controlado e pareado", "Mesmos dados, consultas e ambiente; ordem alternada."),
+            ("Nível de evidência", "Experimental local", "Um host e dados sintéticos; generalização restrita."),
+        ], columns=["Categoria", "Classificação", "Justificativa"]))
+
     with st.expander("GQM · objetivo, perguntas e métricas"):
         st.markdown("**Objetivo (Goal):** analisar a indexação secundária no SQLite para avaliar latência de consultas e inserções, plano de execução e armazenamento, do ponto de vista do desenvolvedor, em experimento controlado local com dados sintéticos.")
         st.table(pd.DataFrame([
-            ("RQ1 · Busca pontual", "ms/consulta; mediana; razão sem/com; teste dos sinais"),
-            ("RQ2 · Intervalos", "ms/consulta em 5 faixas; razão sem/com; IC"),
-            ("RQ3 · Inserções", "ms/lote de 150; sobrecusto percentual"),
-            ("RQ4 · Armazenamento", "Variação de páginas × tamanho da página; KiB"),
-            ("RQ5 · Plano SQL", "EXPLAIN QUERY PLAN; SCAN/SEARCH"),
+            ("QP1 · Busca pontual", "ms/consulta; mediana; razão sem/com; teste dos sinais"),
+            ("QP2 · Intervalos", "ms/consulta em 5 faixas; razão sem/com; IC"),
+            ("QP3 · Inserções", "ms/lote de 150; sobrecusto percentual"),
+            ("QP4 · Armazenamento", "Variação de páginas × tamanho da página; KiB"),
+            ("QP5 · Plano SQL", "EXPLAIN QUERY PLAN; SCAN/SEARCH"),
         ], columns=["Pergunta", "Métricas"]))
     with st.expander("Hipóteses, variáveis e escalas"):
         st.markdown(
@@ -247,153 +227,97 @@ with paginas[1]:
             "- Testes por faixa exploratórios sem correção por multiplicidade; sessões consecutivas podem ser dependentes.\n"
             "- Sem dados pessoais, serviços externos ou testes de carga de terceiros. Benchmark no ambiente computacional de apoio; o painel só visualiza arquivos versionados."
         )
-    st.markdown("**Dos laboratórios anteriores:** desenho por tratamentos, instrumentação e dados versionados, teste de hipótese e dashboard (Lab04). Neste laboratório, ampliamos a análise para seletividade, escrita e armazenamento.")
     with st.expander("Conceitos reaproveitados e contribuições novas"):
         st.markdown(
-            "**Reaproveitado:** instrumentação e versionamento de dados dos laboratórios anteriores; do Lab04, seleção e aplicação de teste de hipótese e dashboard. O desenho por tratamentos retoma a abordagem praticada no Lab02.  \n"
+            "**Reaproveitado:** instrumentação e versionamento de dados dos laboratórios anteriores; do Lab04, seleção e aplicação de teste de hipótese e dashboard. O desenho por tratamentos é compatível com a abordagem praticada no Lab02.  \n"
             "**Novo no Lab05:** motor de banco real, comparação de cinco faixas de seletividade, custo de escrita transacional e armazenamento, e simulador de decisão.  \n"
             "O relatório descreve organização de issues por sprint; a comprovação do Projects/WIP e a validação individual das contribuições permanecem pendentes."
         )
+
     st.caption("[Relatório, scripts e protocolo completo do grupo](https://github.com/fesoaress/Laboratorio-Medicao-e-experimentacao/tree/Laboratorio-5/lab05)")
 
-with paginas[2]:
-    st.subheader("O índice acelera leituras, mas nem sempre compensa")
-    a, b, c, d = st.columns(4)
-    a.metric("RQ1 · Busca pontual", f'{br(original["aceleracao_razao_de_medianas_blocos"], 0)}×')
-    a.caption("Aceleração com índice")
-    amplo = scenario(analise, 100.0)
-    b.metric("RQ2 · Faixa de 100%", f'{br(1/amplo["razao_mediana_blocos"], 1)}×')
-    b.caption("Mais lenta com índice")
-    c.metric("RQ3 · Inserções", f'+{br(escrita["sobrecusto_pct"], 1)}%')
-    c.caption("Tempo por lote de 150")
-    adicional_kib = meta["metadados_base"]["extra_index_bytes"] / 1024
-    d.metric("RQ4 · Espaço", f"+{br(adicional_kib, 0)} KiB")
-    d.caption("Índice na base inicial")
-    st.markdown("#### RQ2 · Como o efeito muda com a seletividade?")
-    st.plotly_chart(range_tradeoff(analise), use_container_width=True, key="visao_tradeoff")
-    st.caption("Razão sem índice ÷ com índice: acima de 1× favorece o índice; abaixo de 1× favorece a varredura. Eixo logarítmico; barras mostram IC bootstrap local de 95% por sessão.")
-    st.markdown("**0,1% e 1%:** ganho expressivo. **10%:** diferença descritiva de cerca de 2%, sem evidência suficiente de superioridade no teste unilateral (p = 0,0547). **50% e 100%:** índice mais lento nas medições. O limiar exato não foi medido.")
-    st.markdown("#### Evidência estatística")
+with paginas[1]:
+    st.subheader("QP1 · O índice acelera a busca por uma chave?")
+    st.caption("Métrica: latência mediana por consulta (ms) · campanha de 21/11")
+    a, b, c = st.columns(3)
+    a.metric("Sem índice", f'{br(original["mediana_blocos_sem_indice_ms"], 3)} ms')
+    b.metric("Com índice", f'{br(original["mediana_blocos_com_indice_ms"], 4)} ms')
+    c.metric("Aceleração", f'{br(original["aceleracao_razao_de_medianas_blocos"], 0)}×')
+    st.plotly_chart(point_sessions(data["historico"]), use_container_width=True, key="consulta_pontual")
+    st.markdown("**Resposta:** sim. Nas 10 sessões, o índice reduziu a latência da busca pontual; a razão entre as medianas dos blocos foi de aproximadamente 331×.")
     lo, hi = original["ic95_bootstrap_percentil_aceleracao_razao_medianas_sessoes_x"]
-    st.markdown(
-        f"**RQ1:** {original['n_sessoes_positivas']}/10 sessões favoreceram o índice; "
-        f"p = {br(original['p_valor_unilateral'], 6)}; IC 95% da razão entre medianas de sessão: {br(lo, 1)}×–{br(hi, 1)}×.  \n"
-        f"**RQ3:** {escrita['sessoes_favoraveis']}/10 sessões tiveram inserções mais lentas com índice; "
-        f"p = {br(escrita['p_unilateral'], 6)}. "
-        "Resultados restritos à coleta local; p-valores de faixas são exploratórios."
-    )
-    st.markdown("#### RQ5 · Por que isso acontece?")
-    a, b = st.columns(2)
-    with a:
-        st.caption("Sem índice")
-        st.code("SCAN pedidos_sem", language="text")
-    with b:
-        st.caption("Com índice")
-        st.code("SEARCH pedidos_com USING INDEX idx_chave_pedidos_com (chave=?)", language="text")
-    st.caption("Plano observado na busca pontual. Em intervalos amplos, acessar muitas entradas do índice e da tabela pode custar mais que uma varredura direta.")
-    with st.expander("Explorar RQ1 e RQ2 · tempos e sessões"):
-        st.subheader("Explore os experimentos de leitura")
-        tipo = st.radio(
-            "Escolha o experimento:",
-            ["Busca por uma chave", "Consulta por intervalo"],
-            horizontal=True,
-            label_visibility="visible",
-        )
-        if tipo == "Busca por uma chave":
-            st.markdown(
-                "Pedimos ao SQLite o valor associado a **uma chave**. "
-                "Sem o índice, ele percorre a tabela; com o índice, localiza a chave."
-            )
-            a, b, c = st.columns(3)
-            a.metric("Sem índice", f'{br(original["mediana_blocos_sem_indice_ms"], 3)} ms')
-            b.metric("Com índice", f'{br(original["mediana_blocos_com_indice_ms"], 4)} ms')
-            c.metric("Ganho medido", f'{br(original["aceleracao_razao_de_medianas_blocos"], 0)}×')
-            st.success(
-                "O índice foi mais rápido em todas as dez sessões da campanha original. "
-                "O teste unilateral dos sinais resultou em p ≈ 0,000977."
-            )
-            st.plotly_chart(point_sessions(data["historico"]), use_container_width=True, key="consulta_pontual")
-            with st.container():
-                st.markdown("**Plano de execução observado (RQ5)**")
-                st.code("SCAN pedidos_sem", language="text")
-                st.code(
-                    "SEARCH pedidos_com USING INDEX idx_chave_pedidos_com (chave=?)",
-                    language="text",
-                )
-                st.caption("Evidência de que o SQLite utilizou estratégias diferentes de acesso.")
-        else:
-            st.markdown(
-                "Agora buscamos **uma faixa de chaves**. Quanto maior a porcentagem da tabela, "
-                "menor tende a ser a vantagem de um índice secundário neste experimento."
-            )
-            percentual = st.select_slider(
-                "Quanto da tabela a consulta alcança?",
-                options=faixas,
-                value=1.0,
-                format_func=faixa_label,
-            )
-            resultado = scenario(analise, percentual)
-            a, b, c = st.columns(3)
-            a.metric("Sem índice", f'{br(resultado["sem_indice_mediana_ms"], 3)} ms')
-            b.metric("Com índice", f'{br(resultado["com_indice_mediana_ms"], 3)} ms')
-            ganho = resultado["razao_mediana_blocos"]
-            if ganho >= 1.2:
-                efeito = f"{br(ganho, 1)}× mais rápido"
-                st.success(f"**Nesta faixa ({faixa_label(percentual)}), o índice ajudou.**")
-            elif ganho <= 0.9:
-                efeito = f"{br(1/ganho, 1)}× mais lento"
-                st.warning(f"**Nesta faixa ({faixa_label(percentual)}), o índice atrapalhou.**")
-            else:
-                efeito = "Diferença pequena"
-                st.info("**Nesta faixa, os dois tempos medidos ficaram muito próximos.**")
-            c.metric("Resultado com índice", efeito)
-            st.plotly_chart(range_pair(analise, percentual), use_container_width=True, key="consulta_intervalo")
-            st.caption(
-                f"A faixa representa {resultado['linhas_intervalo']:,} chaves, "
-                "com agregação executada pelo SQL. "
-                "Cada campanha usa comparações entre sessões, não observações independentes "
-                "de cada linha retornada."
-            )
-            with st.container():
-                st.markdown("**Todas as faixas e teste estatístico**")
-                tabela = pd.DataFrame(analise["intervalos"])[[
-                    "seletividade_pct", "linhas_intervalo", "sem_indice_mediana_ms",
-                    "com_indice_mediana_ms", "razao_mediana_blocos", "p_unilateral"
-                ]]
-                st.dataframe(tabela, hide_index=True, use_container_width=True)
-                st.caption(
-                    "Testes unilaterais exploratórios, sem ajuste por comparações múltiplas. "
-                    "Um p-valor acima de 0,05 não demonstra igualdade dos tratamentos."
-                )
-    with st.expander("Explorar RQ3 e RQ4 · inserções e armazenamento"):
-        st.subheader("Inserções e armazenamento")
-        st.markdown(
-            "Ao inserir novos registros, o SQLite precisa manter a estrutura do índice. "
-            "O arquivo do banco também ocupa mais espaço."
-        )
-        x, y, z = st.columns(3)
-        x.metric("150 inserções sem índice", f'{br(escrita["sem_indice_mediana_lote_ms"], 3)} ms')
-        y.metric("150 inserções com índice", f'{br(escrita["com_indice_mediana_lote_ms"], 3)} ms')
-        z.metric("Custo adicional do lote", f'+{br(escrita["sobrecusto_pct"], 1)}%')
-        st.plotly_chart(write_sessions(data["extensao"]), use_container_width=True, key="custo_insercoes")
-        st.caption(
-            "Cada ponto representa a mediana de oito lotes por sessão; "
-            "cada lote contém 150 INSERTs e COMMIT. Não é tempo por registro individual."
-        )
-        st.divider()
-        st.markdown("#### Espaço ocupado em disco")
-        tamanho = meta["metadados_base"]["pages_before"] * meta["metadados_base"]["page_size_bytes"] / 1024
-        adicional = meta["metadados_base"]["extra_index_bytes"] / 1024
-        st.metric("Espaço adicional do índice", f"+{br(adicional, 0)} KiB")
-        st.plotly_chart(storage_chart(tamanho, adicional), use_container_width=True, key="custo_espaco")
-        st.info(
-            "O aumento foi observado ao criar o índice na base inicial. "
-            "Ele não representa uma regra de crescimento para todo tamanho de banco."
-        )
+    st.caption(f"Teste exato unilateral dos sinais: p = {br(original['p_valor_unilateral'], 6)} (α = 0,05). IC 95% bootstrap da razão de medianas por sessão: {br(lo, 1)}× a {br(hi, 1)}×.")
+    with st.expander("Como medimos e interpretamos?"):
+        st.write("4.000 consultas por tratamento, em 80 pares de blocos. H0: mediana da diferença sem − com entre sessões ≤ 0; H1: > 0. A unidade inferencial é a sessão, não cada consulta. O teste sustenta superioridade local sob suas premissas; o efeito não garante desempenho em produção.")
+
+with paginas[2]:
+    st.subheader("QP2 · Como a parcela consultada muda o benefício?")
+    st.caption("Métrica: razão da latência sem índice ÷ com índice · campanha de 28/11")
+    st.plotly_chart(range_tradeoff(analise), use_container_width=True, key="visao_tradeoff")
+    st.markdown("**Resposta:** o ganho cai quando a faixa aumenta. Em 0,1% e 1%, o índice favoreceu as buscas; em 10%, a superioridade não foi demonstrada (p = 0,0547); em 50% e 100%, os tempos com índice foram maiores.")
+    st.caption("Acima de 1×: índice mais rápido. Abaixo de 1×: varredura mais rápida. IC bootstrap local por sessão; o limiar exato não foi medido.")
+    percentual_qp2 = st.select_slider("Explore a parcela consultada", options=faixas, value=1.0, format_func=faixa_label)
+    resultado = scenario(analise, percentual_qp2)
+    a, b, c = st.columns(3)
+    a.metric("Sem índice", f'{br(resultado["sem_indice_mediana_ms"], 3)} ms')
+    b.metric("Com índice", f'{br(resultado["com_indice_mediana_ms"], 3)} ms')
+    c.metric("Razão sem/com", f'{br(resultado["razao_mediana_blocos"], 2)}×')
+    with st.expander("Comparação detalhada e estatística por faixa"):
+        st.plotly_chart(range_pair(analise, percentual_qp2), use_container_width=True, key="consulta_intervalo")
+        tabela = pd.DataFrame(analise["intervalos"])[[
+            "seletividade_pct", "linhas_intervalo", "sem_indice_mediana_ms",
+            "com_indice_mediana_ms", "razao_mediana_blocos", "p_unilateral"
+        ]]
+        st.dataframe(tabela, hide_index=True, use_container_width=True)
+        st.caption("60 pares de blocos por faixa; consultas agregadas com BETWEEN e SUM(LENGTH(valor)). Testes unilaterais exploratórios de superioridade do índice, sem correção de multiplicidade. p acima de 0,05 não implica igualdade nem demonstra inferioridade.")
 
 with paginas[3]:
+    st.subheader("QP3 · Qual é o custo do índice nas inserções?")
+    st.caption("Métrica: tempo mediano por lote de 150 INSERTs + COMMIT · campanha de 28/11")
+    a, b, c = st.columns(3)
+    a.metric("Sem índice", f'{br(escrita["sem_indice_mediana_lote_ms"], 3)} ms')
+    b.metric("Com índice", f'{br(escrita["com_indice_mediana_lote_ms"], 3)} ms')
+    c.metric("Sobrecusto", f'+{br(escrita["sobrecusto_pct"], 1)}%')
+    st.plotly_chart(write_sessions(data["extensao"]), use_container_width=True, key="custo_insercoes")
+    st.markdown("**Resposta:** manter o índice acrescentou 12,4% ao tempo mediano do lote. Ao inserir registros, o SQLite também precisa atualizar a estrutura do índice.")
+    st.caption(f"{escrita['sessoes_favoraveis']}/10 sessões apresentaram maior tempo com índice; teste unilateral dos sinais: p = {br(escrita['p_unilateral'], 6)}.")
+    with st.expander("Como medimos?"):
+        st.write("80 pares de lotes, totalizando 12 mil registros por tratamento. Cada sessão começa com uma cópia nova da base e usa a mesma sequência de dados nos dois tratamentos, com ordem alternada. O tempo inclui a transação e COMMIT; não é a latência de um INSERT isolado.")
+
+with paginas[4]:
+    st.subheader("QP4 · Quanto espaço adicional o índice ocupa?")
+    st.caption("Métrica: variação do tamanho do arquivo SQLite · base inicial")
+    tamanho = meta["metadados_base"]["pages_before"] * meta["metadados_base"]["page_size_bytes"] / 1024
+    adicional = meta["metadados_base"]["extra_index_bytes"] / 1024
+    a, b, c = st.columns(3)
+    a.metric("Antes do índice", f"{br(tamanho, 0)} KiB")
+    b.metric("Depois do índice", f"{br(tamanho + adicional, 0)} KiB")
+    c.metric("Espaço adicional", f"+{br(adicional, 0)} KiB")
+    st.plotly_chart(storage_chart(tamanho, adicional), use_container_width=True, key="custo_espaco")
+    st.markdown("**Resposta:** 644 KiB adicionais, ou 161 páginas de 4.096 bytes. É o custo medido nesta base, não uma regra universal por registro.")
+    with st.expander("Como medimos?"):
+        st.code("(pages_after - pages_before) * page_size", language="python")
+        st.caption("Tamanho de páginas e contagens obtidos por PRAGMA page_count e page_size; não foi realizado teste inferencial para esta medida direta de tamanho.")
+
+with paginas[5]:
+    st.subheader("QP5 · Como o plano de execução muda com o índice?")
+    st.caption("Métrica nominal: estratégia de acesso do EXPLAIN QUERY PLAN · busca pontual")
+    a, b = st.columns(2)
+    with a:
+        st.markdown('<div class="study-card"><div class="eyebrow">Sem índice</div><h3>SCAN</h3><p>Varredura da tabela para localizar a chave procurada.</p></div>', unsafe_allow_html=True)
+        st.code("SCAN pedidos_sem", language="text")
+        st.markdown('<svg viewBox="0 0 320 120" width="100%" role="img" aria-label="Varredura sequencial"><g fill="#e2e8ef" stroke="#a8b5c5"><rect x="15" y="20" width="44" height="45" rx="6"/><rect x="77" y="20" width="44" height="45" rx="6"/><rect x="139" y="20" width="44" height="45" rx="6"/><rect x="201" y="20" width="44" height="45" rx="6"/><rect x="263" y="20" width="44" height="45" rx="6" fill="#9edbcf"/></g><g fill="#253a54" font-size="15" text-anchor="middle"><text x="37" y="48">1</text><text x="99" y="48">2</text><text x="161" y="48">3</text><text x="223" y="48">4</text><text x="285" y="48">5</text></g><path d="M37 75 H285 l-8 -5 m8 5 l-8 5" fill="none" stroke="#234e78" stroke-width="2"/><text x="160" y="105" text-anchor="middle" font-size="12" fill="#52677d">Percorre os registros</text></svg>', unsafe_allow_html=True)
+    with b:
+        st.markdown('<div class="study-card"><div class="eyebrow">Com índice</div><h3>SEARCH USING INDEX</h3><p>Localiza a chave no índice secundário e acessa o registro associado.</p></div>', unsafe_allow_html=True)
+        st.code("SEARCH pedidos_com USING INDEX idx_chave_pedidos_com (chave=?)", language="text")
+        st.markdown('<svg viewBox="0 0 320 120" width="100%" role="img" aria-label="Busca por estrutura de índice"><g stroke="#a8b5c5" stroke-width="2"><path d="M160 27 L85 62 M160 27 L235 62 M85 62 L45 95 M85 62 L125 95 M235 62 L195 95 M235 62 L275 95" fill="none"/></g><path d="M160 27 L235 62 L275 95" stroke="#087e73" stroke-width="3" fill="none"/><g fill="#e2e8ef" stroke="#a8b5c5"><rect x="144" y="10" width="32" height="24" rx="5" fill="#9edbcf"/><rect x="69" y="47" width="32" height="24" rx="5"/><rect x="219" y="47" width="32" height="24" rx="5" fill="#9edbcf"/><rect x="29" y="84" width="32" height="24" rx="5"/><rect x="109" y="84" width="32" height="24" rx="5"/><rect x="179" y="84" width="32" height="24" rx="5"/><rect x="259" y="84" width="32" height="24" rx="5" fill="#9edbcf"/></g></svg>', unsafe_allow_html=True)
+    st.caption("Diagramas ilustrativos; os textos dos planos acima são os observados no experimento.")
+    st.markdown("**Resposta:** o SQLite mudou de SCAN para SEARCH USING INDEX na busca pontual. Em faixas amplas, acessar muitas entradas do índice e da tabela pode custar mais do que a varredura.")
+    st.markdown("[Documentação oficial do EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html)")
+
+with paginas[6]:
     st.subheader("O que isso significa para quem usa o SQLite?")
-    st.markdown("A mesma decisão de indexação pode ter consequências diferentes em aplicações embarcadas, como cadastros locais e relatórios. O volume abaixo é hipotético, não uma medição de tráfego real.")
+    st.write("Mesmo volume hipotético: 10 mil consultas e 3 mil inserções por dia. O perfil de acesso muda a decisão.")
     a, b = st.columns(2)
     seletivo = calc_custo(analise, 1.0, 10000, 3000)
     amplo = calc_custo(analise, 100.0, 10000, 3000)
@@ -403,7 +327,7 @@ with paginas[3]:
     with b:
         st.metric("Relatório amplo · 100% da tabela", f"{br(amplo['saldo_ms']/1000, 1)} s/dia")
         st.caption("Saldo negativo: mesmo volume, maior parcela consultada.")
-    st.caption("Tempo acumulado estimado de operações SQL, não tempo de espera de usuários, CPU economizada ou SLA. Não multiplicamos esse ganho pelo número global de bancos SQLite.")
+    st.caption("Tempo acumulado hipotético de operações SQL, não SLA nem tempo de espera de usuários.")
     st.markdown("#### Simulador de custo-benefício")
     st.markdown(
         "Este **simulador didático** usa os tempos medidos para ilustrar o equilíbrio "
@@ -455,7 +379,7 @@ with paginas[3]:
         st.caption("Tempos em ms; dividimos o saldo por 1.000 para obter segundos. Utilizamos apenas os dados da campanha de 28/11. O custo por inserção é derivado do lote, não medido isoladamente.")
     st.markdown("**Recomendação para empresas:** identificar consultas críticas e frequência de leitura/escrita, medir seletividade em dados representativos, verificar o plano SQL e repetir o benchmark antes de adotar o índice.")
 
-with paginas[4]:
+with paginas[7]:
     st.subheader("Conclusão · indexação é uma decisão de custo-benefício")
     st.markdown(
         '<div class="research-question"><div class="section-label">Resposta à pergunta de pesquisa</div>'
@@ -463,13 +387,6 @@ with paginas[4]:
         '<p>O ganho deve ser avaliado junto com o custo de escrita e armazenamento, no perfil de uso da aplicação.</p></div>',
         unsafe_allow_html=True,
     )
-    st.table(pd.DataFrame([
-        ("RQ1 · Busca pontual", "≈ 331× mais rápida com índice."),
-        ("RQ2 · Seletividade", "Ganho em 0,1% e 1%; 10% inconclusivo no teste; 50% e 100% mais lentos."),
-        ("RQ3 · Inserções", "+12,4% no tempo mediano de lotes."),
-        ("RQ4 · Armazenamento", "+644 KiB na base inicial."),
-        ("RQ5 · Plano SQL", "SCAN → SEARCH USING INDEX na busca pontual."),
-    ], columns=["Pergunta", "Resposta observada"]))
     st.markdown("#### Ameaças à validade e mitigação")
     st.table(pd.DataFrame([
         ("Conclusão", "10 sessões consecutivas; dependência e testes múltiplos.", "Inferência por sessão, teste dos sinais e bootstrap; sem correção de multiplicidade."),
