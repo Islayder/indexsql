@@ -38,6 +38,6 @@ jobs:
           calc_custo(b['resultado_extensao'], 10.0, 1000, 3000)
           app=AppTest.from_file(str(Path('app.py').resolve()), default_timeout=45).run(timeout=45)
           assert not app.exception, [str(x.message) for x in app.exception]
-          assert len(app.tabs) == 5, f'Abas carregadas: {len(app.tabs)}'
-          print('Dashboard verificado: dados, gráficos e cinco abas')
+          assert [t.label for t in app.tabs] == ['Objetivo geral', 'QP1', 'QP2', 'QP3', 'QP4', 'QP5', 'Impacto', 'Conclusão'], [t.label for t in app.tabs]
+          print('Dashboard verificado: dados, gráficos e oito abas')
           PY
