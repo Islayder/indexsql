@@ -221,6 +221,7 @@ with paginas[1]:
         ("Controle", "Controlado e pareado", "Mesmos dados, consultas e ambiente; ordem alternada."),
         ("Nível de evidência", "Experimental local", "Um host e dados sintéticos; generalização restrita."),
     ], columns=["Categoria", "Classificação", "Justificativa"]))
+    st.markdown("**GQM:** objetivo de avaliar a indexação sob a perspectiva do desenvolvedor, desdobrado em cinco perguntas com métricas de latência, espaço e plano SQL.")
     with st.expander("GQM · objetivo, perguntas e métricas"):
         st.markdown("**Objetivo (Goal):** analisar a indexação secundária no SQLite para avaliar latência de consultas e inserções, plano de execução e armazenamento, do ponto de vista do desenvolvedor, em experimento controlado local com dados sintéticos.")
         st.table(pd.DataFrame([
@@ -246,6 +247,7 @@ with paginas[1]:
             "- Testes por faixa exploratórios sem correção por multiplicidade; sessões consecutivas podem ser dependentes.\n"
             "- Sem dados pessoais, serviços externos ou testes de carga de terceiros. Benchmark no ambiente computacional de apoio; o painel só visualiza arquivos versionados."
         )
+    st.markdown("**Dos laboratórios anteriores:** desenho por tratamentos, instrumentação e dados versionados, teste de hipótese e dashboard (Lab04). Neste laboratório, ampliamos a análise para seletividade, escrita e armazenamento.")
     with st.expander("Conceitos reaproveitados e contribuições novas"):
         st.markdown(
             "**Reaproveitado:** instrumentação e versionamento de dados dos laboratórios anteriores; do Lab04, seleção e aplicação de teste de hipótese e dashboard. O desenho por tratamentos retoma a abordagem praticada no Lab02.  \n"
@@ -311,7 +313,8 @@ with paginas[2]:
                 "O teste unilateral dos sinais resultou em p ≈ 0,000977."
             )
             st.plotly_chart(point_sessions(data["historico"]), use_container_width=True, key="consulta_pontual")
-            with st.expander("O que mudou no plano de execução SQL?"):
+            with st.container():
+                st.markdown("**Plano de execução observado (RQ5)**")
                 st.code("SCAN pedidos_sem", language="text")
                 st.code(
                     "SEARCH pedidos_com USING INDEX idx_chave_pedidos_com (chave=?)",
@@ -351,7 +354,8 @@ with paginas[2]:
                 "Cada campanha usa comparações entre sessões, não observações independentes "
                 "de cada linha retornada."
             )
-            with st.expander("Ver todas as faixas e o teste estatístico"):
+            with st.container():
+                st.markdown("**Todas as faixas e teste estatístico**")
                 tabela = pd.DataFrame(analise["intervalos"])[[
                     "seletividade_pct", "linhas_intervalo", "sem_indice_mediana_ms",
                     "com_indice_mediana_ms", "razao_mediana_blocos", "p_unilateral"
