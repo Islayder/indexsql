@@ -1,0 +1,8 @@
+# Arquivos locais e caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.streamlit/secrets.toml
+.DS_Store
