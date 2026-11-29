@@ -34,10 +34,35 @@ jobs:
           assert len(b['historico']) == 10
           assert len(b['intervalos_brutos']) == 600
           assert len(b['insercoes_brutas']) == 160
-          assert len(range_tradeoff(b['resultado_extensao']).data) > 0
-          calc_custo(b['resultado_extensao'], 10.0, 1000, 3000)
+          import numpy as np
+          from core import block_distribution, break_even_plot, storage_chart, write_sessions, COLOR_YES
+          a=b['resultado_extensao']
+          ranges=range_tradeoff(a,b['extensao'])
+          assert ranges.layout.xaxis.type == ranges.layout.yaxis.type == 'log'
+          marks=ranges.data[-1]
+          assert list(marks.x)==[.1,1,10,50,100]
+          for i,row in enumerate(a['intervalos']):
+              session=b['extensao'][(b['extensao'].tipo=='intervalo') & np.isclose(b['extensao'].seletividade_pct,row['seletividade_pct'])]
+              assert np.isclose(marks.y[i], session.sem_indice_ms.median()/session.com_indice_ms.median())
+              assert np.allclose(ranges.data[i].y,row['ic95_razao_medianas_sessoes'])
+          for df,metric in [(b['historico_bruto'],'tempo_por_consulta_ms'),(b['insercoes_brutas'],'tempo_lote_ms')]:
+              box=block_distribution(df,metric,log=True)
+              assert box.layout.yaxis.type=='log'
+              assert all(t.type=='box' and len(t.y)==80 and t.boxpoints=='all' for t in box.data)
+              assert max(box.data[0].y)==df.loc[df.tratamento=='sem_indice',metric].max()
+              assert max(box.data[1].y)==df.loc[df.tratamento=='com_indice',metric].max()
+          assert write_sessions(b['extensao']).data[-1].marker.color==COLOR_YES
+          assert storage_chart(4404,644).layout.xaxis.range[0]==0
+          for pct,reads,writes in [(1,10000,3000),(100,10000,3000),(10,0,0),(1,0,3000),(1,3000,0)]:
+              result=calc_custo(a,pct,reads,writes)
+              trace=break_even_plot(result).data[0]
+              assert trace.type=='waterfall'
+              assert list(trace.measure)==['relative','relative','total']
+              assert np.isclose(trace.y[0]+trace.y[1],result['saldo_ms']/1000)
+              assert np.isclose(trace.customdata[2],result['saldo_ms']/1000)
+              assert trace.y[2]==0
           app=AppTest.from_file(str(Path('app.py').resolve()), default_timeout=45).run(timeout=45)
           assert not app.exception, [str(x.message) for x in app.exception]
           assert [t.label for t in app.tabs] == ['Objetivo geral', 'QP1', 'QP2', 'QP3', 'QP4', 'QP5', 'Impacto', 'Conclusão'], [t.label for t in app.tabs]
-          print('Dashboard verificado: dados, gráficos e oito abas')
+          print('Dashboard verificado: dados, ICs, boxplots, cascata e oito abas')
           PY
