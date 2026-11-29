@@ -36,11 +36,16 @@ h2 {font-size:1.65rem!important;} h3 {font-size:1.28rem!important;}
 .brand-title {font-size:22px;line-height:1.1;font-weight:800;color:var(--ink);letter-spacing:-.06em;}
 .brand-sub {font-size:11px;color:var(--muted);margin-top:5px;}
 .nav-heading {font-size:11px;letter-spacing:.13em;color:var(--muted);font-weight:750;margin:8px 0 2px;}
-[data-testid="stSidebar"] [role="radiogroup"] {gap:4px;}
-[data-testid="stSidebar"] [role="radiogroup"] label {box-sizing:border-box;width:100%;margin:0;padding:12px 11px;border-radius:9px;border:1px solid transparent;cursor:pointer;}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#f0f5f8;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#e5f4f0;border-color:#cae7df;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {color:#09695f;font-weight:750;}
+.toc-list {list-style:none;padding:0;margin:4px 0 12px;}
+.toc-list li {display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid #edf1f5;color:var(--ink);font-size:14px;font-weight:550;}
+.toc-list li:last-child {border-bottom:0;}
+.toc-number {color:#8192a3;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;}
+.stTabs [data-baseweb="tab-list"] {gap:clamp(4px,1.2vw,16px);background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 10px;overflow-x:auto;}
+.stTabs [data-baseweb="tab"] {height:auto;min-height:48px;padding:10px 12px;font-weight:650;white-space:nowrap;color:var(--muted);}
+.stTabs [data-baseweb="tab"][aria-selected="true"] {color:var(--teal);}
+.stTabs [data-baseweb="tab-highlight"] {background:var(--teal);}
+.stTabs [data-baseweb="tab-border"] {background:transparent;}
+.stTabs [data-baseweb="tab-panel"] {padding-top:1.3rem;}
 .sidebar-meta {font-size:12px;color:var(--muted);line-height:1.7;}
 .sidebar-meta strong {color:var(--ink);}
 .hero {position:relative;overflow:hidden;background:linear-gradient(117deg,#122b45 0%,#16455a 64%,#08776f 100%);border-radius:18px;padding:clamp(24px,4vw,44px);color:#fff;box-shadow:0 12px 32px #172e4514;}
@@ -96,19 +101,6 @@ faixas = [0.1, 1.0, 10.0, 50.0, 100.0]
 faixa_label = lambda v: f"{br(v, 0) if v.is_integer() else br(v, 1)}%"
 
 SECOES = ["Visão geral", "Consultas", "Custos", "Simulador", "Metodologia"]
-DESCRICOES = {
-    "Visão geral": ("Quando vale a pena criar um índice no SQLite?",
-        "Uma análise experimental sobre o desempenho de consultas, o custo de inserções e o armazenamento em tabelas de 60 mil registros."),
-    "Consultas": ("O impacto dos índices nas consultas",
-        "Compare buscas por uma chave e por intervalos. Entenda como a seletividade altera o desempenho."),
-    "Custos": ("O preço da indexação",
-        "Além dos ganhos de leitura, avalie o custo de manter o índice nas inserções e no armazenamento."),
-    "Simulador": ("Quando o índice compensa?",
-        "Explore cenários hipotéticos de leitura e escrita usando as medições da campanha experimental."),
-    "Metodologia": ("Como medimos os resultados",
-        "Conheça o protocolo, as evidências estatísticas, as limitações e os dados brutos do laboratório."),
-}
-
 with st.sidebar:
     st.markdown(
         '<div class="brand"><div class="brand-mark">Ix</div><div>'
@@ -117,11 +109,11 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.markdown('<div class="nav-heading">SUMÁRIO</div>', unsafe_allow_html=True)
-    pagina = st.radio(
-        "Sumário", SECOES, index=0, key="sumario",
-        format_func=lambda item: f"{SECOES.index(item)+1:02d}   {item}",
-        label_visibility="collapsed",
+    itens = "".join(
+        f'<li><span class="toc-number">{i:02d}</span><span>{nome}</span></li>'
+        for i, nome in enumerate(SECOES, start=1)
     )
+    st.markdown(f'<ol class="toc-list">{itens}</ol>', unsafe_allow_html=True)
     st.divider()
     st.markdown(
         '<div class="sidebar-meta"><strong>Sobre o estudo</strong><br>'
@@ -133,18 +125,21 @@ with st.sidebar:
     )
     st.markdown("[Código e dados do estudo ↗](https://github.com/fesoaress/Laboratorio-Medicao-e-experimentacao/tree/Laboratorio-5/lab05)")
 
-titulo, descricao = DESCRICOES[pagina]
 st.markdown(
-    f'<div class="hero"><div class="hero-content">'
-    f'<div class="hero-kicker">LAB 05 / {SECOES.index(pagina)+1:02d} · {pagina.upper()}</div>'
-    f'<h1>{titulo}</h1><p>{descricao}</p>'
+    '<div class="hero"><div class="hero-content">'
+    '<div class="hero-kicker">PUC MINAS / LABORATÓRIO 05 · EXPERIMENTAÇÃO DE SOFTWARE</div>'
+    '<h1>Quando vale a pena criar um índice no SQLite?</h1>'
+    '<p>Uma análise experimental sobre o desempenho de consultas, o custo de inserções '
+    'e o armazenamento em tabelas de 60 mil registros.</p>'
     '<div class="hero-meta"><span>SQLite 3.46.1</span>'
     '<span>60 mil registros por tabela</span><span>10 sessões por campanha</span></div>'
     '</div></div>',
     unsafe_allow_html=True,
 )
 
-if pagina == "Visão geral":
+paginas = st.tabs([f"{i} · {nome}" for i, nome in enumerate(SECOES, start=1)])
+
+with paginas[0]:
     st.markdown('<div class="section-label">Resultados principais</div>', unsafe_allow_html=True)
     st.subheader("A resposta em três resultados")
     c1, c2, c3 = st.columns(3)
@@ -169,7 +164,7 @@ if pagina == "Visão geral":
         "mostraram custos mensuráveis."
     )
 
-if pagina == "Consultas":
+with paginas[1]:
     st.subheader("Explore os experimentos de leitura")
     tipo = st.radio(
         "Escolha o experimento:",
@@ -242,7 +237,7 @@ if pagina == "Consultas":
                 "Um p-valor acima de 0,05 não demonstra igualdade dos tratamentos."
             )
 
-if pagina == "Custos":
+with paginas[2]:
     st.subheader("Inserções e armazenamento")
     st.markdown(
         "Ao inserir novos registros, o SQLite precisa manter a estrutura do índice. "
@@ -268,7 +263,7 @@ if pagina == "Custos":
         "Ele não representa uma regra de crescimento para todo tamanho de banco."
     )
 
-if pagina == "Simulador":
+with paginas[3]:
     st.subheader("Configure seu cenário")
     st.markdown(
         "Este **simulador didático** usa os tempos medidos para ilustrar o equilíbrio "
@@ -316,7 +311,7 @@ if pagina == "Simulador":
         "cache ou capacidade de hardware."
     )
 
-if pagina == "Metodologia":
+with paginas[4]:
     st.subheader("Desenho experimental")
     st.markdown(
         "Trabalhamos com o motor **SQLite 3.46.1**, duas tabelas com "
