@@ -8,7 +8,7 @@ import streamlit as st
 
 from core import (
     ROOT, read_bundle, scenario, calc_custo, point_sessions, range_tradeoff,
-    range_pair, write_sessions, storage_chart, break_even_plot
+    range_pair, write_sessions, storage_chart, break_even_plot, block_distribution
 )
 
 st.set_page_config(
@@ -247,21 +247,25 @@ with paginas[1]:
     st.markdown("**Resposta:** sim. Nas 10 sessões, o índice reduziu a latência da busca pontual; a razão entre as medianas dos blocos foi de aproximadamente 331×.")
     lo, hi = original["ic95_bootstrap_percentil_aceleracao_razao_medianas_sessoes_x"]
     st.caption(f"Teste exato unilateral dos sinais: p = {br(original['p_valor_unilateral'], 6)} (α = 0,05). IC 95% bootstrap da razão de medianas por sessão: {br(lo, 1)}× a {br(hi, 1)}×.")
+    with st.expander("Distribuição por bloco · boxplot"):
+        st.plotly_chart(block_distribution(data["historico_bruto"], "tempo_por_consulta_ms", log=True), use_container_width=True, key="boxplot_qp1")
+        st.caption("80 blocos por tratamento; cada ponto é o tempo médio de 50 consultas no bloco. A caixa mostra mediana e quartis, e os pontos mostram todas as medições, inclusive extremos. Não são latências individuais nem réplicas independentes para inferência.")
     with st.expander("Como medimos e interpretamos?"):
         st.write("4.000 consultas por tratamento, em 80 pares de blocos. H0: mediana da diferença sem − com entre sessões ≤ 0; H1: > 0. A unidade inferencial é a sessão, não cada consulta. O teste sustenta superioridade local sob suas premissas; o efeito não garante desempenho em produção.")
 
 with paginas[2]:
     st.subheader("QP2 · Como a parcela consultada muda o benefício?")
-    st.caption("Métrica: razão da latência sem índice ÷ com índice · campanha de 28/11")
-    st.plotly_chart(range_tradeoff(analise), use_container_width=True, key="visao_tradeoff")
+    st.caption("Métrica: razão entre as medianas das sessões (sem índice ÷ com índice) · campanha de 28/11")
+    st.plotly_chart(range_tradeoff(analise, data["extensao"]), use_container_width=True, key="visao_tradeoff")
     st.markdown("**Resposta:** o ganho cai quando a faixa aumenta. Em 0,1% e 1%, o índice favoreceu as buscas; em 10%, a superioridade não foi demonstrada (p = 0,0547); em 50% e 100%, os tempos com índice foram maiores.")
-    st.caption("Acima de 1×: índice mais rápido. Abaixo de 1×: varredura mais rápida. IC bootstrap local por sessão; o limiar exato não foi medido.")
+    st.caption("Acima de 1×: índice mais rápido. Abaixo de 1×: varredura mais rápida. Eixos logarítmicos; IC 95% bootstrap de sessões pareadas. Apenas cinco faixas foram testadas; não há interpolação do limiar. O IC e o teste dos sinais usam estatísticas distintas; em 10%, p = 0,0547 não demonstra superioridade no teste escolhido.")
     percentual_qp2 = st.select_slider("Explore a parcela consultada", options=faixas, value=1.0, format_func=faixa_label)
     resultado = scenario(analise, percentual_qp2)
     a, b, c = st.columns(3)
     a.metric("Sem índice", f'{br(resultado["sem_indice_mediana_ms"], 3)} ms')
     b.metric("Com índice", f'{br(resultado["com_indice_mediana_ms"], 3)} ms')
-    c.metric("Razão sem/com", f'{br(resultado["razao_mediana_blocos"], 2)}×')
+    c.metric("Razão dos blocos", f'{br(resultado["razao_mediana_blocos"], 2)}×')
+    st.caption("Os cartões usam medianas dos blocos; o gráfico principal usa razão de medianas das sessões para coincidir com o estimador do IC.")
     with st.expander("Comparação detalhada e estatística por faixa"):
         st.plotly_chart(range_pair(analise, percentual_qp2), use_container_width=True, key="consulta_intervalo")
         tabela = pd.DataFrame(analise["intervalos"])[[
@@ -281,6 +285,9 @@ with paginas[3]:
     st.plotly_chart(write_sessions(data["extensao"]), use_container_width=True, key="custo_insercoes")
     st.markdown("**Resposta:** manter o índice acrescentou 12,4% ao tempo mediano do lote. Ao inserir registros, o SQLite também precisa atualizar a estrutura do índice.")
     st.caption(f"{escrita['sessoes_favoraveis']}/10 sessões apresentaram maior tempo com índice; teste unilateral dos sinais: p = {br(escrita['p_unilateral'], 6)}.")
+    with st.expander("Distribuição por lote · boxplot"):
+        st.plotly_chart(block_distribution(data["insercoes_brutas"], "tempo_lote_ms", log=True), use_container_width=True, key="boxplot_qp3")
+        st.caption("80 lotes por tratamento; cada ponto é uma transação de 150 INSERTs + COMMIT. Escala logarítmica para tornar visíveis tanto a concentração quanto os extremos. Nenhum valor foi removido; o boxplot é descritivo.")
     with st.expander("Como medimos?"):
         st.write("80 pares de lotes, totalizando 12 mil registros por tratamento. Cada sessão começa com uma cópia nova da base e usa a mesma sequência de dados nos dois tratamentos, com ordem alternada. O tempo inclui a transação e COMMIT; não é a latência de um INSERT isolado.")
 
@@ -292,9 +299,9 @@ with paginas[4]:
     a, b, c = st.columns(3)
     a.metric("Antes do índice", f"{br(tamanho, 0)} KiB")
     b.metric("Depois do índice", f"{br(tamanho + adicional, 0)} KiB")
-    c.metric("Espaço adicional", f"+{br(adicional, 0)} KiB")
+    c.metric("Espaço adicional", f"+{br(adicional, 0)} KiB", delta=f"+{br(100*adicional/tamanho, 1)}% do tamanho inicial", delta_color="inverse")
     st.plotly_chart(storage_chart(tamanho, adicional), use_container_width=True, key="custo_espaco")
-    st.markdown("**Resposta:** 644 KiB adicionais, ou 161 páginas de 4.096 bytes. É o custo medido nesta base, não uma regra universal por registro.")
+    st.markdown(f"**Resposta:** {br(adicional, 0)} KiB adicionais (+{br(100*adicional/tamanho, 1)}% no tamanho do arquivo inteiro), ou 161 páginas de 4.096 bytes. É o custo medido nesta base, não uma regra universal por registro.")
     with st.expander("Como medimos?"):
         st.code("(pages_after - pages_before) * page_size", language="python")
         st.caption("Tamanho de páginas e contagens obtidos por PRAGMA page_count e page_size; não foi realizado teste inferencial para esta medida direta de tamanho.")
@@ -369,6 +376,7 @@ with paginas[6]:
     b.metric("Custo extra das inserções", f'{br(simulacao["custo_escritas_ms"]/1000)} s')
     c.metric("Saldo estimado", f'{br(simulacao["saldo_ms"]/1000)} s')
     st.plotly_chart(break_even_plot(simulacao), use_container_width=True, key="simulador_saldo")
+    st.caption("Cascata: as contribuições assinadas das leituras e inserções compõem o saldo final. Positivo indica economia estimada; negativo, tempo adicional.")
     st.info(
         "É uma **projeção linear hipotética**, não previsão de produção: não considera "
         "tempo de criação do índice, concorrência, padrões reais de consulta, "
