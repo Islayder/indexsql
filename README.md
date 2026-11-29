@@ -4,15 +4,19 @@ Dashboard independente do [Laboratório 5 de Experimentação de Software](https
 
 O objetivo é mostrar **quando vale a pena criar um índice no SQLite**: buscas pontuais, consultas por intervalo, custo de inserções e armazenamento. Há gráficos interativos e um simulador ilustrativo.
 
-## Como apresentar (10 minutos)
+## Organização da apresentação (10 minutos)
 
-- **1 · Visão geral (1 min):** pergunta do estudo e três descobertas.
-- **2 · Consultas (3 min):** busca pontual (~331×) e seletividade (0,1% até 100%).
-- **3 · Custos (2 min):** inserções (+12,4%) e armazenamento (+644 KiB).
-- **4 · Simulador (2 min):** perfil de leitura/escrita e saldo ilustrativo.
-- **5 · Metodologia (2 min):** controle, duas campanhas, limites e conclusão.
+O sumário lateral é informativo; a navegação acontece pelas cinco abas do painel.
 
-Os detalhes estatísticos e CSVs ficam recolhidos para consulta, sem sobrecarregar a apresentação.
+| Aba | Conteúdo | Tempo sugerido de ensaio |
+|---|---|---:|
+| Contextualização | SQLite real, em operação e de alto impacto; fontes oficiais e pergunta central | 1 min 30 s |
+| Desenho experimental | Tratamentos, protocolo, GQM, sete categorias justificadas, conceitos da disciplina e reaproveitamento dos labs | 2 min |
+| Resultados | Cinco RQs, seletividade, custos, plano SQL, tamanho do efeito e evidência estatística | 3 min |
+| Impacto prático | Cenários hipotéticos e simulador baseado na campanha de 28/11 | 2 min |
+| Conclusão | Resposta à pergunta, quatro ameaças à validade e respectivas mitigações, limites e recomendações | 1 min 30 s |
+
+Detalhes técnicos, referências e dados brutos ficam em expansores. O painel complementa o [relatório acadêmico do grupo](https://github.com/fesoaress/Laboratorio-Medicao-e-experimentacao/blob/Laboratorio-5/lab05/documentos/Relatorio_Modelo_Professor.md); não substitui a validação das demais entregas, do processo e das contribuições dos integrantes.
 
 ## Publicação
 
